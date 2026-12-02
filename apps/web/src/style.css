@@ -33,3 +33,13 @@ body,.app-shell{background:radial-gradient(ellipse at 78% -15%,#29473b 0%,transp
 .visa-alert{background:#d8bd830d;border-color:#d8bd8340}
 .visa-panel{background:linear-gradient(145deg,#142e28,#102720)}
 @media(max-width:760px){.sidebar{background:#0b201d}}
+
+/* Visa tools suite layout and local photo inspection output */
+.visa-tools-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:18px 0}
+.photo-inspection-result{display:grid;gap:8px;margin-top:14px;padding:15px;border:1px solid #d8bd8330;border-radius:9px;background:#d8bd8309;color:#e8e7dc;font-size:11px}
+.photo-inspection-result>b{font:700 20px Manrope;color:#e6d3a5}
+.photo-inspection-result>span{color:#b9c7bc}
+.photo-inspection-result>small{margin-top:4px;color:#8fa196;line-height:1.6}
+.visa-tool-field input[type=file]{height:auto;min-height:42px;padding:9px}
+.visa-panel .validity-result{margin-top:12px}
+@media(max-width:850px){.visa-tools-grid{grid-template-columns:1fr}}
