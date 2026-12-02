@@ -1,0 +1,11 @@
+import express from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import rateLimit from 'express-rate-limit';
+const app=express(); const port=process.env.PORT||4000;
+app.disable('x-powered-by'); app.use(helmet()); app.use(cors({origin:process.env.CORS_ORIGIN?.split(',')||false})); app.use(express.json({limit:'32kb'}));
+app.use('/api',rateLimit({windowMs:60_000,limit:60,standardHeaders:true,legacyHeaders:false}));
+app.get('/api/health',(_req,res)=>res.json({ok:true,service:'fly-sunnah-nexus-api',version:'1.0.0'}));
+app.post('/api/leads',(req,res)=>{const {name,service,consent}=req.body||{};if(typeof name!=='string'||name.trim().length<2||name.length>100)return res.status(400).json({error:'A valid name is required.'});if(typeof service!=='string'||service.length>80)return res.status(400).json({error:'A valid service is required.'});if(consent!==true)return res.status(400).json({error:'Explicit consent is required.'});return res.status(202).json({accepted:true,message:'Enquiry validated. Configure a secure persistence provider before collecting live leads.'});});
+app.use((_req,res)=>res.status(404).json({error:'Not found'}));
+app.listen(port,()=>console.log('Fly Sunnah Nexus API listening on '+port));

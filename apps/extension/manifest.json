@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "Fly Sunnah Nexus Autofill",
+  "version": "1.0.0",
+  "description": "User-triggered form autofill using a locally imported applicant profile.",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage"
+  ],
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "icons": {}
+}

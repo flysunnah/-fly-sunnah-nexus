@@ -1,0 +1,19 @@
+{
+  "name": "fly-sunnah-nexus",
+  "private": true,
+  "version": "1.0.0",
+  "workspaces": [
+    "apps/web",
+    "apps/api"
+  ],
+  "scripts": {
+    "dev": "concurrently \"npm:dev:web\" \"npm:dev:api\"",
+    "dev:web": "npm --workspace @flysunnah/web run dev -- --host 0.0.0.0",
+    "dev:api": "npm --workspace @flysunnah/api run dev",
+    "build": "npm --workspace @flysunnah/web run build",
+    "typecheck": "npm --workspace @flysunnah/web run typecheck"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
