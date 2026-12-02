@@ -118,6 +118,7 @@ function VisaDesk({lang}:{lang:Lang}) {
  const [notice,setNotice]=useState('');
  const [mrzText,setMrzText]=useState('');
  const [visaFee,setVisaFee]=useState('');
+ const [feeCurrency,setFeeCurrency]=useState('USD');
  const [serviceFee,setServiceFee]=useState('');
  const [feeRate,setFeeRate]=useState('1');
  const [photoInfo,setPhotoInfo]=useState<{width:number;height:number;ratio:string;size:number}|null>(null);
@@ -173,10 +174,11 @@ function VisaDesk({lang}:{lang:Lang}) {
     <p className="visa-muted">{bn?'সরকারি ফি, সার্ভিস চার্জ ও নিজের দেওয়া বিনিময় হার দিয়ে মোট খরচ হিসাব করুন।':'Estimate the total from fees you enter. This is not a live government fee or exchange-rate feed.'}</p>
     <div className="visa-form-grid">
      <div className="field"><label>{bn?'সরকারি ভিসা ফি':'Government visa fee'}</label><input type="number" min="0" step="0.01" value={visaFee} onChange={e=>setVisaFee(e.target.value)} placeholder="0.00"/></div>
+     <div className="field"><label>{bn?'মুদ্রা':'Currency'}</label><select value={feeCurrency} onChange={e=>setFeeCurrency(e.target.value)}>{['USD','EUR','GBP','INR','MYR','SAR','AED','CAD','AUD','SGD','JPY','BDT'].map(code=><option key={code}>{code}</option>)}</select></div>
      <div className="field"><label>{bn?'এজেন্সি/সার্ভিস চার্জ':'Agency / service fee'}</label><input type="number" min="0" step="0.01" value={serviceFee} onChange={e=>setServiceFee(e.target.value)} placeholder="0.00"/></div>
      <div className="field"><label>{bn?'BDT-তে ১ ইউনিটের বিনিময় হার':'BDT per 1 unit (manual rate)'}</label><input type="number" min="0" step="0.0001" value={feeRate} onChange={e=>setFeeRate(e.target.value)} placeholder="1"/></div>
     </div>
-    <div className="validity-result"><strong>{(Math.max(0,Number(visaFee)||0)+Math.max(0,Number(serviceFee)||0)).toFixed(2)}</strong><span>{bn?'মোট (ইনপুটকৃত মুদ্রায়)':'Total in entered currency'}</span></div>
+    <div className="validity-result"><strong>{(Math.max(0,Number(visaFee)||0)+Math.max(0,Number(serviceFee)||0)).toFixed(2)}</strong ><span>{bn?'মোট ('+feeCurrency+')':'Total ('+feeCurrency+')'}</span></div>
     <div className="validity-result"><strong>৳{((Math.max(0,Number(visaFee)||0)+Math.max(0,Number(serviceFee)||0))*Math.max(0,Number(feeRate)||0)).toLocaleString('en-BD',{maximumFractionDigits:2})}</strong><span>{bn?'আনুমানিক বাংলাদেশি টাকা':'Estimated BDT equivalent using your rate'}</span></div>
    </section>
    <section className="surface visa-panel">
