@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import PublicSite from './PublicSite';
 
 type Lang = 'en' | 'bn';
 type Applicant = { id: string; name: string; service: string; stage: string; updated: string };
@@ -29,7 +30,7 @@ const copy = {
 const serviceBn = ['ফ্লাইট বুকিং','হোটেল রিজার্ভেশন','ট্যুর প্যাকেজ','ট্যুরিস্ট ভিসা','ওয়ার্ক পারমিট পরামর্শ','উমরাহ ভ্রমণ'];
 const stageBn: Record<string,string> = {'New enquiry':'নতুন অনুসন্ধান','Document review':'ডকুমেন্ট যাচাই','In progress':'চলমান','Awaiting client':'গ্রাহকের অপেক্ষায়','Completed':'সম্পন্ন'};
 const navItems = [{id:'Overview',icon:'⌂'},{id:'Applicants',icon:'▤'},{id:'Visa Desk',icon:'◎'},{id:'Services',icon:'◇'},{id:'Marketing',icon:'✳'},{id:'Privacy',icon:'◈'}] as const;
-export default function App() {
+export function NexusApp() {
  const [tab,setTab]=useState('Overview'); const [lang,setLang]=useState<Lang>('en'); const [mobileOpen,setMobileOpen]=useState(false);
  const [items,setItems]=useState<Applicant[]>(()=>{try{return JSON.parse(localStorage.getItem('fs-applicants')||'[]')}catch{return []}});
  const [name,setName]=useState(''); const [service,setService]=useState(services[0]); const [notice,setNotice]=useState('');
@@ -184,3 +185,9 @@ function VisaDesk({lang}:{lang:Lang}) {
 function Metric({label,value,icon,note}:{label:string;value:number;icon:string;note:string}){return <article className="metric-card"><div className="metric-top"><span>{label}</span><i>{icon}</i></div><strong>{value.toLocaleString()}</strong><p>{note}</p></article>}
 function ApplicantTable({items,onStage,lang,t}:{items:Applicant[];onStage:(id:string,stage:string)=>void;lang:Lang;t:typeof copy.en}){return <div className="table-scroll"><table className="data-table"><thead><tr><th>{t.ref}</th><th>{t.person}</th><th>{t.service}</th><th>{t.stage}</th><th>{t.updated}</th></tr></thead><tbody>{items.length?items.map(x=><tr key={x.id}><td><span className="ref-tag">{x.id}</span></td><td className="person-cell">{x.name}</td><td>{lang==='bn'?serviceBn[services.indexOf(x.service)]||x.service:x.service}</td><td><select className={`stage-select ${x.stage==='Completed'?'stage-done':''}`} value={x.stage} onChange={e=>onStage(x.id,e.target.value)}>{stages.map(s=><option key={s} value={s}>{lang==='bn'?stageBn[s]:s}</option>)}</select></td><td className="date-cell">{x.updated}</td></tr>):<tr><td colSpan={5} className="empty-state">{items.length===0?t.empty:t.noResults}</td></tr>}</tbody></table></div>}
 function Marketing({lang,t}:{lang:Lang;t:typeof copy.en}){const [kind,setKind]=useState('Social caption');const [topic,setTopic]=useState(lang==='bn'?'স্বচ্ছ ভ্রমণ পরিকল্পনা':'Transparent travel planning');const [out,setOut]=useState('');const [notice,setNotice]=useState('');const generate=()=>setOut((lang==='bn'?({ 'Social caption':t.social,'Service explainer':t.explainer,'Campaign headline':t.headline } as Record<string,string>)[kind]:kind)+' — '+topic+'\n\n'+t.draftBody);return <section className="surface page-surface studio-surface"><div className="eyebrow">BRAND COMMUNICATION / 04</div><h2>{t.contentTitle}</h2><p className="privacy-intro">{t.contentIntro}</p><div className="studio-fields"><div className="field"><label>{t.format}</label><select value={kind} onChange={e=>setKind(e.target.value)}><option value="Social caption">{t.social}</option><option value="Service explainer">{t.explainer}</option><option value="Campaign headline">{t.headline}</option></select></div><div className="field"><label>{t.topic}</label><input value={topic} onChange={e=>setTopic(e.target.value)}/></div></div><button className="button-primary" onClick={generate}>{t.generate} <span>✳</span></button><textarea className="draft-area" value={out} onChange={e=>setOut(e.target.value)} placeholder={t.draft}/><div className="draft-actions"><span>{lang==='bn'?'প্রকাশের আগে যাচাই করুন':'Always fact-check before publishing.'}</span><button className="button-secondary" onClick={()=>{navigator.clipboard?.writeText(out);setNotice(t.copied)}}>▣ {t.copy}</button></div>{notice&&<div className="inline-notice">{notice}</div>}</section>}
+
+
+export default function App() {
+  const path = window.location.pathname.replace(/\\/+$/, '') || '/';
+  return path === '/app' || path.startsWith('/app/') ? <NexusApp /> : <PublicSite />;
+}
