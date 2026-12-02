@@ -1,18 +1,23 @@
 # Fly Sunnah Nexus
 
-A privacy-first travel operations workspace with a responsive web dashboard, lightweight API and browser autofill extension.
+Privacy-first travel operations workspace. The repository contains a responsive React dashboard, Vercel serverless API routes, a Manifest V3 browser autofill extension, shared validation, database migration and deployment documentation.
 
-## Workspace
-- `apps/web` — React + Vite dashboard
-- `apps/api` — Express API with health and consent-validated lead intake
-- `apps/extension` — Manifest V3 browser extension; user-triggered autofill only
-- `packages/shared` — shared validation and types
+## Monorepo
+- `apps/web` — React + TypeScript + Vite dashboard
+- `apps/api` — local Express development API
+- `api/` — Vercel Node.js Functions
+- `apps/extension` — user-triggered browser autofill extension
+- `packages/shared` — shared TypeScript contracts
+- `supabase/migrations` — initial database schema and access posture
 
 ## Development
-Use Node.js 20+ and npm. Run `npm install`, then `npm run dev`.
+Requires Node.js 20+. Run `npm install`, then `npm run dev`. Build with `npm run typecheck && npm run build`.
 
-## Privacy and safety
-Applicant profiles stay in browser local storage unless explicitly exported. The extension requires a user click, does not auto-submit forms, and does not bypass CAPTCHA, OTP, or access controls. Do not store passport scans or sensitive identity documents in an unprotected environment.
+## Deployment
+See [Vercel deployment guide](docs/VERCEL_DEPLOYMENT.md). Vercel Git integration deploys previews and production from the linked repository. Supabase is an optional external data/auth provider and must be configured before persistent records work.
+
+## Security
+See [Security](docs/SECURITY.md). The extension never auto-submits forms or bypasses CAPTCHA, OTP, authentication or access controls. Never commit secrets or real identity documents.
 
 ## Status
-Initial implementation. Review authentication, persistence, deployment configuration and security controls before production use.
+Vercel build configuration and serverless endpoints are included. Production operation still requires Supabase provisioning, trusted staff roles, environment variables, UI authentication wiring, and successful deployment verification.

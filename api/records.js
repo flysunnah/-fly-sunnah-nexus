@@ -1,0 +1,10 @@
+const base=()=>process.env.SUPABASE_URL?.replace(/\\/$/,'');
+async function userFromToken(token){const r=await fetch(base()+'/auth/v1/user',{headers:{apikey:process.env.SUPABASE_ANON_KEY,Authorization:'Bearer '+token}});if(!r.ok)return null;return r.json()}
+export default async function handler(req,res){res.setHeader('Cache-Control','no-store');if(!['GET','POST'].includes(req.method)){res.setHeader('Allow','GET, POST');return res.status(405).end()}
+ const token=(req.headers.authorization||'').replace(/^Bearer\\s+/i,'');if(!token||!base()||!process.env.SUPABASE_ANON_KEY||!process.env.SUPABASE_SERVICE_ROLE_KEY)return res.status(503).json({error:'Authentication or database is not configured'});
+ try{const user=await userFromToken(token);if(!user?.id)return res.status(401).json({error:'Authentication required'});if(!['admin','staff'].includes(user.app_metadata?.role))return res.status(403).json({error:'Insufficient role'});
+ const headers={apikey:process.env.SUPABASE_SERVICE_ROLE_KEY,Authorization:'Bearer '+process.env.SUPABASE_SERVICE_ROLE_KEY,'Content-Type':'application/json',Prefer:req.method==='POST'?'return=representation':'count=exact'};
+ if(req.method==='GET'){const r=await fetch(base()+'/rest/v1/cases?select=id,reference,name,service,stage,created_at,updated_at&order=created_at.desc&limit=100',{headers});const data=await r.json();if(!r.ok)return res.status(502).json({error:'Database query failed'});return res.status(200).json({items:data})}
+ const b=req.body||{};if(typeof b.name!=='string'||b.name.trim().length<2||b.name.length>100||typeof b.service!=='string'||b.service.length>80)return res.status(400).json({error:'Invalid case data'});
+ const r=await fetch(base()+'/rest/v1/cases',{method:'POST',headers,body:JSON.stringify({name:b.name.trim(),service:b.service.trim(),stage:'new',created_by:user.id})});const data=await r.json();if(!r.ok)return res.status(502).json({error:'Database insert failed'});return res.status(201).json({item:data[0]})
+ }catch(e){console.error('records_api_error',e?.message);return res.status(500).json({error:'Internal server error'})}}
