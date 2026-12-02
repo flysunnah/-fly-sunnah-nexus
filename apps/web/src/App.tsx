@@ -32,7 +32,9 @@ const navItems = [{id:'Overview',icon:'⌂'},{id:'Applicants',icon:'▤'},{id:'V
 export default function App() {
  const [tab,setTab]=useState('Overview'); const [lang,setLang]=useState<Lang>('en'); const [mobileOpen,setMobileOpen]=useState(false);
  const [items,setItems]=useState<Applicant[]>(()=>{try{return JSON.parse(localStorage.getItem('fs-applicants')||'[]')}catch{return []}});
- const [name,setName]=useState(''); const [service,setService]=useState(services[0]); const [notice,setNotice]=useState(''); const [query,setQuery]=useState('');
+ const [name,setName]=useState(''); const [service,setService]=useState(services[0]); const [notice,setNotice]=useState('');
+ const [mrzText,setMrzText]=useState('');
+ const mrzResult=mrzText.trim()?inspectTd3Mrz(mrzText):null; const [query,setQuery]=useState('');
  const t=copy[lang];
  const save=(next:Applicant[])=>{setItems(next);localStorage.setItem('fs-applicants',JSON.stringify(next));};
  const add=()=>{if(!name.trim()){setNotice(t.required);return;}save([{id:'FS-'+Date.now().toString().slice(-7),name:name.trim(),service,stage:'New enquiry',updated:new Date().toLocaleDateString(lang==='bn'?'bn-BD':'en-US')},...items]);setName('');setNotice(t.saved);};
@@ -70,6 +72,32 @@ type VisaCase = { id:string; destination:string; category:string; nationality:st
 const visaCountries = ['Australia','Canada','China','France','Germany','India','Indonesia','Italy','Japan','Malaysia','Maldives','Nepal','New Zealand','Saudi Arabia','Singapore','South Korea','Spain','Sri Lanka','Thailand','Turkey','United Arab Emirates','United Kingdom','United States','Vietnam'];
 const visaDocs = ['Valid passport and previous passports','Completed official application form','Recent photograph meeting official specifications','Travel itinerary or proposed dates','Accommodation details or invitation','Proof of funds and source of funds','Employment, business or study evidence','Evidence of ties to country of residence','Travel medical insurance (if required)','Purpose-specific supporting documents','Fee payment evidence from official channel','Biometrics or appointment confirmation (if required)'];
 const visaStages = ['Assessment','Documents pending','Ready to submit','Submitted','Biometrics / interview','Decision received','Closed'];
+
+type OfficialSource = {country:string;name:string;kind:string;url:string;note:string;verified:string};
+const officialSources:OfficialSource[]=[
+ {country:'India (applications in Bangladesh)',name:'Indian Visa Application Centre / Indian Mission portal',kind:'Government visa application portal',url:'https://indianvisa-bangladesh.nic.in/',note:'Official portal for Indian visa applications submitted in Bangladesh; use its own current instructions and status enquiry.',verified:'2026-12-03'},
+ {country:'India (e-Visa)',name:'Bureau of Immigration — India e-Visa',kind:'Government e-Visa portal',url:'https://indianvisaonline.gov.in/evisa/',note:'Official Indian e-Visa service. Eligibility and categories are limited; do not assume every nationality or visa type is supported.',verified:'2026-12-03'},
+ {country:'Malaysia',name:'Malaysia Immigration Department — MyVISA',kind:'Government e-Visa portal',url:'https://malaysiavisa.imi.gov.my/evisa/',note:'Official Immigration Department portal. Confirm current nationality, purpose and visa-with-reference rules before applying.',verified:'2026-12-03'},
+ {country:'Malaysia',name:'Malaysia Immigration Department — visa requirements by country',kind:'Government requirements page',url:'https://www.imi.gov.my/index.php/en/main-services/visa/visa-requirement-by-country/',note:'Official country visa-requirement listing; check the latest notice because exemptions and conditions can change.',verified:'2026-12-03'},
+ {country:'Schengen Area',name:'European Commission — applying for a Schengen visa',kind:'Official EU guidance',url:'https://home-affairs.ec.europa.eu/policies/schengen/schengen-visas/applying-schengen-visa_en',note:'Official short-stay Schengen guidance. Long-stay visas follow national procedures; contact the competent consulate.',verified:'2026-12-03'},
+ {country:'Global travel',name:'IATA Travel Centre',kind:'Industry travel-document reference',url:'https://www.iata.org/en/travel-centre/',note:'Passenger passport, visa and health requirement reference. It is not a government visa-application portal; check airline and government rules.',verified:'2026-12-03'},
+ {country:'Global standards',name:'ICAO Doc 9303 — Machine Readable Travel Documents',kind:'International technical standard',url:'https://www.icao.int/publications/doc-series/doc-9303',note:'Primary technical reference for passport/MRZ formats. MRZ check digits validate data consistency, not passport authenticity.',verified:'2026-12-03'}
+];
+function mrzValue(ch:string){if(ch==='<')return 0;if(ch>='0'&&ch<='9')return ch.charCodeAt(0)-48;if(ch>='A'&&ch<='Z')return ch.charCodeAt(0)-55;return -1;}
+function mrzCheck(value:string,check:string){const weights=[7,3,1];let total=0;for(let i=0;i<value.length;i++){const n=mrzValue(value[i]);if(n<0)return false;total+=n*weights[i%3];}return check===String(total%10);}
+function inspectTd3Mrz(raw:string){
+ const lines=raw.toUpperCase().replace(/\r/g,'').split('\n').map(x=>x.replace(/\s/g,''));
+ if(lines.length!==2||lines[0].length!==44||lines[1].length!==44||!/^[A-Z0-9<]+$/.test(lines.join('')))return {valid:false,reason:'Enter exactly two TD3 passport MRZ lines, 44 characters each. Use < for filler characters.',checks:[] as {label:string;ok:boolean}[]};
+ const [a,b]=lines;
+ const checks=[
+  {label:'Passport number check digit',ok:mrzCheck(b.slice(0,9),b[9])},
+  {label:'Date of birth check digit',ok:mrzCheck(b.slice(13,19),b[19])},
+  {label:'Expiry date check digit',ok:mrzCheck(b.slice(21,27),b[27])},
+  {label:'Composite check digit',ok:mrzCheck(b.slice(0,10)+b.slice(13,20)+b.slice(21,43),b[43])}
+ ];
+ return {valid:checks.every(x=>x.ok),reason:'MRZ format and check digits only. This does not authenticate the passport, verify chip security, confirm immigration status or prove the document is genuine.',checks,documentType:a.slice(0,2),issuingState:a.slice(2,5),nationality:b.slice(10,13),birthDateYYMMDD:b.slice(13,19),expiryDateYYMMDD:b.slice(21,27),passportNumber:b.slice(0,9).replace(/</g,'')};
+}
+
 const workVisaChecks = ['Verify employer identity and business registration independently','Verify recruitment agency licence with the relevant authority','Review signed job contract, salary, duties and working hours','Verify work permit through the issuing government authority','Confirm who pays each fee and obtain official receipts','Never pay for a guaranteed visa, permit or job offer'];
 function VisaDesk({lang}:{lang:Lang}) {
  const bn=lang==='bn';
@@ -116,6 +144,21 @@ function VisaDesk({lang}:{lang:Lang}) {
     <p className="visa-muted">{bn?'এটি সাধারণ চেকলিস্ট; প্রতিটি ভিসা ক্যাটাগরিতে সব কাগজ প্রয়োজন হয় না।':'Generic checklist only. Not every item applies to every visa category.'}</p>
    </section>
   </div>
+
+  <section className="surface visa-panel">
+   <div className="eyebrow">05 / OFFICIAL SOURCE REGISTER</div><h3>{bn?'যাচাইকৃত সরকারি ও প্রামাণ্য উৎস':'Verified official & authoritative sources'}</h3>
+   <p className="visa-muted">{bn?'প্রতিটি লিংক খোলার আগে ডোমেইন যাচাই করুন। এই তালিকা তথ্যসূত্র, ভিসার নিশ্চয়তা নয়।':'Links reviewed on 3 Dec 2026. Re-check the live page before advising or accepting payment. A source listing is not a visa guarantee.'}</p>
+   <div className="official-source-list">{officialSources.map(src=><article className="official-source" key={src.url}><div className="official-source-meta"><span>{src.country}</span><small>{src.kind}</small></div><a href={src.url} target="_blank" rel="noreferrer">{src.name} ↗</a><p>{src.note}</p><small className="source-checked">{bn?'সর্বশেষ লিংক পর্যালোচনা':'Link reviewed'}: {src.verified}</small></article>)}</div>
+  </section>
+  <section className="surface visa-panel">
+   <div className="eyebrow">06 / ICAO TD3 MRZ VALIDATOR</div><h3>{bn?'পাসপোর্ট MRZ চেক ডিজিট যাচাই':'Passport MRZ check-digit validator'}</h3>
+   <p className="visa-muted">{bn?'পাসপোর্টের নিচের দুইটি ৪৪-অক্ষরের MRZ লাইন লিখুন। তথ্য শুধু এই ব্রাউজার সেশনে পরীক্ষা হয়; সংরক্ষণ বা আপলোড করা হয় না।':'Paste the two 44-character machine-readable lines from a TD3 passport. Processing happens in this browser only; the MRZ is not saved or uploaded.'}</p>
+   <textarea className="mrz-input" rows={3} spellCheck={false} autoCapitalize="characters" value={mrzText} onChange={e=>setMrzText(e.target.value)} placeholder={'P<UTOERIKSSON<<ANNA<MARIA<<<<<<<<<<<<<<<<<<<\nL898902C36UTO7408122F1204159ZE184226B<<<<<10'}/>
+   <div className="mrz-actions"><button className="button-secondary" onClick={()=>setMrzText('')}>{bn?'মুছে ফেলুন':'Clear MRZ'}</button></div>
+   {mrzResult&&<div className="mrz-result"><strong className={mrzResult.valid?'mrz-pass':'mrz-fail'}>{mrzResult.valid?(bn?'চেক ডিজিট সঠিক':'Check digits pass'):(bn?'যাচাই ব্যর্থ':'Validation failed')}</strong>{'reason' in mrzResult&&<p>{mrzResult.reason}</p>}{'checks' in mrzResult&&mrzResult.checks.length>0&&<div className="mrz-checks">{mrzResult.checks.map(c=><span key={c.label} className={c.ok?'mrz-pass':'mrz-fail'}>{c.ok?'✓':'✕'} {c.label}</span>)}</div>}{'passportNumber' in mrzResult&&<p>{bn?'নথি নম্বর':'Document number'}: <b>{mrzResult.passportNumber}</b> · {bn?'ইস্যুকারী':'Issuer'}: <b>{mrzResult.issuingState}</b> · {bn?'জাতীয়তা কোড':'Nationality code'}: <b>{mrzResult.nationality}</b></p>}<p className="visa-muted">{'reason' in mrzResult&&mrzResult.reason.includes('does not authenticate')?mrzResult.reason:''}</p></div>}
+   <p className="visa-muted">{bn?'গুরুত্বপূর্ণ: সঠিক MRZ চেক ডিজিট মানেই পাসপোর্ট আসল বা বৈধ প্রমাণিত নয়।':'Important: passing MRZ check digits does not prove a passport is genuine, valid, unrevoked or accepted for travel.'}</p>
+  </section>
+
   <div className="visa-layout visa-bottom">
    <section className="surface visa-panel"><div className="surface-heading"><div><div className="eyebrow">03 / CASE PIPELINE</div><h3>{labels.tracker}</h3></div><span className="check-count">{cases.length}</span></div>
     {cases.length===0?<p className="visa-muted">{bn?'এখনো কোনো ভিসা কেস নেই।':'No visa cases saved yet.'}</p>:<div className="visa-case-list">{cases.map(c=><article className="visa-case" key={c.id}><div><b>{c.destination} · {c.category}</b><small>{c.id} / {c.nationality} / {c.travelDate||'—'}</small></div><select value={c.stage} onChange={e=>updateStage(c.id,e.target.value)} aria-label={labels.stage}>{visaStages.map(x=><option key={x}>{x}</option>)}</select></article>)}</div>}
