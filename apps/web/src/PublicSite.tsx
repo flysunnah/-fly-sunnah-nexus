@@ -68,7 +68,7 @@ export default function PublicSite() {
   const t = content[lang];
   const ids = ['services','process','promise','faqs'];
   return <div className="public-site">
-    <header className="public-header">
+    <header className="public-header" id="top">
       <a className="public-brand" href="/" aria-label="Fly Sunnah home">
         <img src="https://i.ibb.co.com/rRfv4PPd/fslogo.png" alt="Fly Sunnah logo" />
         <span><b>FLY SUNNAH</b><small>TRAVEL · VISA · EXPERIENCES</small></span>
@@ -114,6 +114,23 @@ export default function PublicSite() {
       <section className="public-cta public-section"><div><div className="public-kicker">FLY SUNNAH / YOUR NEXT CHAPTER</div><h2>{t.cta}</h2><p>{t.ctaText}</p></div><a className="gold-button" href="/app">{t.workspace}<span>↗</span></a></section>
       <section className="public-faq public-section" id="faqs"><div><div className="public-kicker">GOOD TO KNOW</div><h2>{t.faq}</h2></div><div className="faq-list">{t.faqs.map(([q,a])=><details key={q}><summary>{q}<span>＋</span></summary><p>{a}</p></details>)}</div></section>
     </main>
-    <footer className="public-footer"><div className="public-footer-brand"><img src="https://i.ibb.co.com/rRfv4PPd/fslogo.png" alt=""/><span><b>FLY SUNNAH</b><small>TRAVEL · VISA · EXPERIENCES</small></span></div><p>{t.footer}<br/><small>{t.legal}</small></p><div className="public-footer-bottom"><span>© {new Date().getFullYear()} FLY SUNNAH. ALL RIGHTS RESERVED.</span><span>@flysunnah</span><a href="#top" onClick={e=>{e.preventDefault();window.scrollTo({top:0,behavior:'smooth'})}}>BACK TO TOP ↑</a></div></footer>
+    <footer className="public-footer">
+      <div className="footer-main">
+        <div className="footer-brand-column">
+          <a className="public-footer-brand" href="/" aria-label="Fly Sunnah home"><img src="https://i.ibb.co.com/rRfv4PPd/fslogo.png" alt=""/><span><b>FLY SUNNAH</b><small>TRAVEL · VISA · EXPERIENCES</small></span></a>
+          <p>{t.footer}</p><small className="footer-legal">{t.legal}</small>
+        </div>
+        <div className="footer-link-column"><h3>{lang==='en'?'Explore':'এক্সপ্লোর'}</h3><a href="#services">{lang==='en'?'Our services':'আমাদের সেবা'}</a><a href="/app">{lang==='en'?'Visa tools workspace':'ভিসা টুলস ওয়ার্কস্পেস'}</a><a href="#process">{lang==='en'?'How it works':'যেভাবে কাজ করি'}</a></div>
+        <div className="footer-link-column"><h3>{lang==='en'?'About':'আমাদের সম্পর্কে'}</h3><a href="#promise">{lang==='en'?'Our approach':'আমাদের নীতি'}</a><a href="#faqs">{lang==='en'?'FAQs':'প্রশ্নোত্তর'}</a><a href="/app">{lang==='en'?'Operations workspace':'অপারেশনস ওয়ার্কস্পেস'}</a></div>
+        <div className="footer-social-column"><h3>{lang==='en'?'Follow Fly Sunnah':'সোশ্যাল মিডিয়ায়'}</h3><p>{lang==='en'?'Travel updates and practical guidance.':'ভ্রমণ আপডেট ও প্রয়োজনীয় দিকনির্দেশনা।'}</p><div className="social-links" aria-label="Fly Sunnah social media">
+          <a href="https://facebook.com/flysunnah" target="_blank" rel="noreferrer" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8h3V4h-3c-3 0-5 2-5 5v2H6v4h3v5h4v-5h3l1-4h-4V9c0-.7.3-1 1-1Z"/></svg></a>
+          <a href="https://instagram.com/flysunnah" target="_blank" rel="noreferrer" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.8" r=".8" className="icon-fill"/></svg></a>
+          <a href="https://youtube.com/@flysunnah" target="_blank" rel="noreferrer" aria-label="YouTube" title="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8a3 3 0 0 0-2-2c-1.6-.5-7-.5-7-.5s-5.4 0-7 .5a3 3 0 0 0-2 2A31 31 0 0 0 2.5 12 31 31 0 0 0 3 16a3 3 0 0 0 2 2c1.6.5 7 .5 7 .5s5.4 0 7-.5a3 3 0 0 0 2-2 31 31 0 0 0 .5-4 31 31 0 0 0-.5-4Z"/><path d="m10 9 5 3-5 3Z" className="icon-cut"/></svg></a>
+          <a href="https://bsky.app/profile/fly-sunnah.bsky.social" target="_blank" rel="noreferrer" aria-label="Bluesky" title="Bluesky"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3c2.8 2.1 5.7 6.3 7 8.5C13.3 9.3 16.2 5.1 19 3c2-1.5 4.2-.7 3.7 2.8-.4 2.7-2.1 4.6-4.2 5.2 2.4.4 3.5 2.1 2.7 4.4-1.1 3.2-4.2 3.5-6.4 1.4-1.1-1-2.1-2.6-2.8-4.1-.7 1.5-1.7 3.1-2.8 4.1-2.2 2.1-5.3 1.8-6.4-1.4-.8-2.3.3-4 2.7-4.4C3.4 10.4 1.7 8.5 1.3 5.8.8 2.3 3 1.5 5 3Z"/></svg></a>
+          <a href="https://github.com/flysunnah" target="_blank" rel="noreferrer" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4.3 1.3-4.3-2.4-6-3m12 6v-3.9a3.4 3.4 0 0 0-.9-2.7c3-.3 6.2-1.5 6.2-6.8a5.3 5.3 0 0 0-1.4-3.7 4.9 4.9 0 0 0-.1-3.7s-1.2-.4-3.9 1.4a13.5 13.5 0 0 0-7.1 0C5.1.8 3.9 1.2 3.9 1.2a4.9 4.9 0 0 0-.1 3.7 5.3 5.3 0 0 0-1.4 3.7c0 5.3 3.2 6.5 6.2 6.8a3.4 3.4 0 0 0-.9 2.7V22"/></svg></a>
+        </div></div>
+      </div>
+      <div className="public-footer-bottom"><span>© {new Date().getFullYear()} FLY SUNNAH. ALL RIGHTS RESERVED.</span><span>@flysunnah</span><a href="#top">{lang==='en'?'BACK TO TOP ↑':'উপরে যান ↑'}</a></div>
+    </footer>
   </div>;
 }
